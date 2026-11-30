@@ -30,10 +30,14 @@ describe('CreateUser', () => {
     it('should hash the password and save a new user', async () => {
         passwordHasher.hash.mockResolvedValue(passwordHash);
 
+        createUserData.email = '  Contact@Example.com  ';
+
+        const normalizedEmail = 'contact@example.com';
+
         usersRepository.create.mockResolvedValue({
             id: 1,
             name: createUserData.name,
-            email: createUserData.email,
+            email: normalizedEmail,
             passwordHash,
             role: 'user',
             isActive: true,
@@ -46,13 +50,13 @@ describe('CreateUser', () => {
 
         const result = await createUser.execute(createUserData);
 
-        expect(usersRepository.existsByEmail).toHaveBeenCalledWith(createUserData.email);
+        expect(usersRepository.existsByEmail).toHaveBeenCalledWith(normalizedEmail);
 
         expect(passwordHasher.hash).toHaveBeenCalledWith(createUserData.password);
 
         expect(usersRepository.create).toHaveBeenCalledWith({
             name: createUserData.name,
-            email: createUserData.email,
+            email: normalizedEmail,
             passwordHash,
             role: 'user',
             isActive: true,
@@ -61,7 +65,7 @@ describe('CreateUser', () => {
         expect(result).toEqual({
             id: 1,
             name: createUserData.name,
-            email: createUserData.email,
+            email: normalizedEmail,
             passwordHash,
             role: 'user',
             isActive: true,

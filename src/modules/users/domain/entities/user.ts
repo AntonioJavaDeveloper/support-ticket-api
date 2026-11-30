@@ -1,5 +1,6 @@
 import { InvalidUserError } from '@/modules/users/domain/errors/invalid-user-error';
 import { EmailValidator } from '@/modules/users/domain/validators/email-validator';
+import { EmailNormalizer } from '@/modules/users/domain/normalizers/email-normalizer';
 
 export type UserRole = 'user' | 'agent' | 'admin';
 
@@ -35,7 +36,8 @@ export class User {
             throw new InvalidUserError('Email cannot be empty');
         }
 
-        if (!EmailValidator.isValid(data.email)) {
+        const email = EmailNormalizer.normalize(data.email);
+        if (!EmailValidator.isValid(email)) {
             throw new InvalidUserError('Email format is invalid');
         }
 
@@ -53,7 +55,7 @@ export class User {
 
         this.id = data.id;
         this.name = data.name;
-        this.email = data.email;
+        this.email = email;
         this.passwordHash = data.passwordHash;
         this.role = data.role;
         this.isActive = data.isActive;

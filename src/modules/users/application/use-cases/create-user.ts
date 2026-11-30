@@ -1,4 +1,5 @@
 import { UserAlreadyExistsError } from '@/modules/users/domain/errors/user-already-exists-error';
+import { EmailNormalizer } from '@/modules/users/domain/normalizers/email-normalizer';
 
 import type { CreateUserData } from '@/modules/users/application/dtos/create-user-data';
 import type { PasswordHasher } from '@/modules/users/application/providers/password-hasher';
@@ -12,7 +13,8 @@ export class CreateUser {
     ) {}
 
     public async execute(data: CreateUserData): Promise<User> {
-        const emailAlreadyExists = await this.usersRepository.existsByEmail(data.email);
+        const email = EmailNormalizer.normalize(data.email);
+        const emailAlreadyExists = await this.usersRepository.existsByEmail(email);
 
         if (emailAlreadyExists) {
             throw new UserAlreadyExistsError('User with this email already exists');
@@ -22,7 +24,7 @@ export class CreateUser {
 
         return this.usersRepository.create({
             name: data.name,
-            email: data.email,
+            email,
             passwordHash,
             role: 'user',
             isActive: true,

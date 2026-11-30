@@ -64,6 +64,14 @@ describe('User', () => {
         expect(() => new User(userData)).toThrow('Email format is invalid');
     });
 
+    it('should normalize the email address', () => {
+        const userData = new UserBuilder().withEmail('  Contact@Example.com  ').build();
+
+        const user = new User(userData);
+
+        expect(user.email).toBe('contact@example.com');
+    });
+
     // 4. Password hash
     it('should reject an empty password hash', () => {
         const userData = new UserBuilder().withPasswordHash('').build();
