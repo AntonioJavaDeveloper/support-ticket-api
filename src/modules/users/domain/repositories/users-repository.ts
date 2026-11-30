@@ -10,4 +10,5 @@ export interface CreateUserRepositoryData {
 
 export interface UsersRepository {
     create(userData: CreateUserRepositoryData): Promise<User>;
+    existsByEmail(email: string): Promise<boolean>;
 }
