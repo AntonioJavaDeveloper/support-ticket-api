@@ -12,11 +12,6 @@ describe('Application bootstrap', () => {
 
                 return Promise.resolve();
             }),
-            query: vi.fn(() => {
-                executionOrder.push('database.query');
-
-                return Promise.resolve([{ database: 'support_ticket_dev' }]);
-            }),
         };
 
         const app = {
@@ -32,10 +27,9 @@ describe('Application bootstrap', () => {
             port: 3000,
         });
 
-        expect(executionOrder).toEqual(['database.initialize', 'database.query', 'http.listen']);
+        expect(executionOrder).toEqual(['database.initialize', 'http.listen']);
 
         expect(dataSource.initialize).toHaveBeenCalledOnce();
-        expect(dataSource.query).toHaveBeenCalledOnce();
         expect(app.listen).toHaveBeenCalledWith(3000, expect.any(Function));
     });
 
@@ -44,7 +38,6 @@ describe('Application bootstrap', () => {
 
         const dataSource = {
             initialize: vi.fn().mockRejectedValue(databaseError),
-            query: vi.fn(),
         };
 
         const app = {
@@ -59,7 +52,6 @@ describe('Application bootstrap', () => {
             }),
         ).rejects.toThrow('Database connection failed');
 
-        expect(dataSource.query).not.toHaveBeenCalled();
         expect(app.listen).not.toHaveBeenCalled();
     });
 });
