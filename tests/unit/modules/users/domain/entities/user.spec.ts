@@ -52,6 +52,18 @@ describe('User', () => {
         expect(() => new User(userData)).toThrow('Email cannot be empty');
     });
 
+    it('should reject an email without an at sign', () => {
+        const userData = new UserBuilder().withEmail('contact.example.com').build();
+
+        expect(() => new User(userData)).toThrow('Email format is invalid');
+    });
+
+    it('should reject an email without a domain extension', () => {
+        const userData = new UserBuilder().withEmail('contact@example').build();
+
+        expect(() => new User(userData)).toThrow('Email format is invalid');
+    });
+
     // 4. Password hash
     it('should reject an empty password hash', () => {
         const userData = new UserBuilder().withPasswordHash('').build();

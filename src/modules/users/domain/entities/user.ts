@@ -1,4 +1,5 @@
 import { InvalidUserError } from '@/modules/users/domain/errors/invalid-user-error';
+import { EmailValidator } from '@/modules/users/domain/validators/email-validator';
 
 export type UserRole = 'user' | 'agent' | 'admin';
 
@@ -32,6 +33,10 @@ export class User {
 
         if (data.email.trim().length === 0) {
             throw new InvalidUserError('Email cannot be empty');
+        }
+
+        if (!EmailValidator.isValid(data.email)) {
+            throw new InvalidUserError('Email format is invalid');
         }
 
         if (data.passwordHash.trim().length === 0) {
