@@ -3,6 +3,7 @@ import 'reflect-metadata';
 
 import { DataSource } from 'typeorm';
 import { join } from 'node:path';
+import { UserEntity } from '@/modules/users/infrastructure/database/typeorm/entities/user.entity';
 
 function requiredEnv(name: string): string {
     const value = process.env[name];
@@ -29,7 +30,7 @@ export const AppDataSource = new DataSource({
     password: requiredEnv('DB_PASSWORD'),
     database: requiredEnv('DB_DATABASE'),
 
-    entities: [],
+    entities: [UserEntity],
     migrations: [join(import.meta.dirname, 'migrations', '*.{js,ts}')],
 
     migrationsTableName: 'migrations',
