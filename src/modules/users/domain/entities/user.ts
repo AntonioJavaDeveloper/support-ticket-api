@@ -1,3 +1,5 @@
+import { InvalidUserError } from '@/modules/users/domain/errors/invalid-user-error';
+
 export type UserRole = 'user' | 'agent' | 'admin';
 
 export interface UserData {
@@ -21,27 +23,27 @@ export class User {
 
     constructor(data: UserData) {
         if (!Number.isInteger(data.id) || data.id <= 0) {
-            throw new Error('User ID must be a positive integer');
+            throw new InvalidUserError('User ID must be a positive integer');
         }
 
         if (data.name.trim().length === 0) {
-            throw new Error('Name cannot be empty');
+            throw new InvalidUserError('Name cannot be empty');
         }
 
         if (data.email.trim().length === 0) {
-            throw new Error('Email cannot be empty');
+            throw new InvalidUserError('Email cannot be empty');
         }
 
         if (data.passwordHash.trim().length === 0) {
-            throw new Error('Password hash cannot be empty');
+            throw new InvalidUserError('Password hash cannot be empty');
         }
 
         if (typeof data.isActive !== 'boolean') {
-            throw new Error('User active status must be a boolean');
+            throw new InvalidUserError('User active status must be a boolean');
         }
 
         if (!['user', 'agent', 'admin'].includes(data.role)) {
-            throw new Error('User role is invalid');
+            throw new InvalidUserError('User role is invalid');
         }
 
         this.id = data.id;
